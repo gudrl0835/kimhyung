@@ -1,7 +1,7 @@
 //! HWP 레코드 스트림 파싱
 //!
 //! HWP 5.0 본문 스트림은 가변 길이 레코드의 연속입니다.
-//! 각 레코드는 32-bit 헤더(태그 10bit + 레벨 10bit + 크기 12bit)로 시작합니다.
+//! 각 레코드는 32-bit 헤더(태그 16bit + 레벨 4bit + 크기 12bit)로 시작합니다.
 //! 크기 필드가 0xFFF이면 다음 4 bytes가 실제 크기입니다.
 
 use byteorder::{LittleEndian, ReadBytesExt};
@@ -39,8 +39,8 @@ pub fn parse_records(data: &[u8]) -> Result<Vec<Record>> {
             Err(_) => break, // EOF
         };
 
-        let tag_raw = (header & 0x3FF) as u16;
-        let level = ((header >> 10) & 0x3FF) as u16;
+        let tag_raw = (header & 0xFFFF) as u16;
+        let level = ((header >> 16) & 0x0F) as u16;
         let size_field = (header >> 20) & 0xFFF;
 
         let size = if size_field == 0xFFF {
@@ -50,6 +50,12 @@ pub fn parse_records(data: &[u8]) -> Result<Vec<Record>> {
             size_field as usize
         };
 
+        const MAX_RECORD_SIZE: usize = 64 * 1024 * 1024; // 64MB
+        if size > MAX_RECORD_SIZE {
+            return Err(AppError::hwp(format!(
+                "record size {size} exceeds maximum allowed size"
+            )));
+        }
         let mut record_data = vec![0u8; size];
         cursor.read_exact(&mut record_data)
             .map_err(|e| AppError::hwp(format!("record data read error: {e}")))?;
@@ -70,19 +76,14 @@ pub fn parse_records(data: &[u8]) -> Result<Vec<Record>> {
 /// ParaText 레코드는 UTF-16LE 문자 쌍의 연속입니다.
 /// 0x0000..=0x001F 범위의 제어 문자는 건너뜁니다 (단, \t, \n 제외).
 pub fn extract_para_text(record: &Record) -> Result<String> {
-    if record.data.len() % 2 != 0 {
+    if !record.data.len().is_multiple_of(2) {
         return Err(AppError::hwp("ParaText record has odd byte count"));
     }
 
     let mut text = String::new();
     let mut cursor = Cursor::new(&record.data);
 
-    loop {
-        let ch = match cursor.read_u16::<LittleEndian>() {
-            Ok(c) => c,
-            Err(_) => break,
-        };
-
+    while let Ok(ch) = cursor.read_u16::<LittleEndian>() {
         match ch {
             0x0000 => break,          // null terminator
             0x0009 | 0x000A | 0x000D => text.push(' '), // 탭/개행 → 공백

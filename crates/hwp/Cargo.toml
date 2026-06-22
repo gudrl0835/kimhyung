@@ -11,4 +11,5 @@ serde_json = { workspace = true }
 thiserror = { workspace = true }
 byteorder = { workspace = true }
 cfb = { workspace = true }
+flate2 = "1"
 log = { workspace = true }

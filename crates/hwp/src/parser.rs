@@ -158,12 +158,18 @@ where
     Ok((sections, warnings))
 }
 
-/// zlib 압축 해제 (deflate, no header)
+/// zlib 압축 해제 (zlib 헤더 있는 deflate)
 fn decompress_zlib(data: &[u8]) -> Result<Vec<u8>> {
-    // HWP의 zlib 압축은 raw deflate (no zlib header)
-    // flate2 크레이트 추가 후 구현 예정 (TODO)
-    log::warn!("zlib decompression not yet implemented — returning raw bytes");
-    Ok(data.to_vec())
+    use flate2::read::ZlibDecoder;
+
+    if data.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut decoder = ZlibDecoder::new(data);
+    let mut decompressed = Vec::new();
+    decoder.read_to_end(&mut decompressed)
+        .map_err(|e| AppError::hwp(format!("zlib decompression failed: {e}")))?;
+    Ok(decompressed)
 }
 
 /// 섹션 데이터(레코드 스트림)에서 단락 목록 추출

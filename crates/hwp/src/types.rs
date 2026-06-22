@@ -214,7 +214,7 @@ impl HwpRecord {
     pub fn parse_header(header: u32) -> (u16, u8, u32) {
         let tag_id = (header & 0x0000_FFFF) as u16;
         let level  = ((header >> 16) & 0x000F) as u8;
-        let size   = (header >> 20) as u32;
+        let size   = header >> 20;
         (tag_id, level, size)
     }
 
