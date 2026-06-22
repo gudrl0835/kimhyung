@@ -1,0 +1,14 @@
+[package]
+name = "athat2-diff"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+athat2-core = { path = "../core" }
+athat2-hwp = { path = "../hwp" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+similar = { workspace = true }
+log = { workspace = true }

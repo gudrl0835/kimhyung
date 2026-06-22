@@ -1,0 +1,39 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/hwp",
+    "crates/diff",
+    "src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["threeone-tech"]
+license = "Proprietary"
+
+[workspace.dependencies]
+# 공통 직렬화
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# 에러 처리
+thiserror = "1"
+anyhow = "1"
+
+# 바이트 순서 처리
+byteorder = "1"
+
+# OLE Compound Document 파싱 (HWP 컨테이너)
+cfb = "0.10"
+
+# Diff 알고리즘
+similar = { version = "2", features = ["text"] }
+
+# 로깅
+log = "0.4"
+tracing = "0.1"
+
+# 비동기
+tokio = { version = "1", features = ["full"] }

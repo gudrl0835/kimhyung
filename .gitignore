@@ -1,0 +1,26 @@
+# Rust build artifacts
+/target/
+**/target/
+
+# Tauri frontend build
+/dist/
+/src-tauri/gen/
+
+# Node
+node_modules/
+.pnp.*
+.yarn/
+
+# IDE / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+*-athat2.log
+
+# Local env
+.env
+.env.local
