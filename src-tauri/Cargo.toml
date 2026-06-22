@@ -36,10 +36,3 @@ anyhow     = { workspace = true }
 log        = { workspace = true }
 tracing    = { workspace = true }
 tokio      = { workspace = true }
-
-[profile.release]
-panic   = "abort"
-codegen-units = 1
-lto     = true
-opt-level = 3
-strip   = true

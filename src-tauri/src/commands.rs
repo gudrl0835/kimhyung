@@ -9,8 +9,7 @@ use std::sync::Mutex;
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
-use athat2_core::AppError;
-use athat2_diff::{compare_documents, DiffResult};
+use athat2_diff::{compare_documents_with, DiffOptions, DiffResult};
 use athat2_hwp::parse_hwp_file;
 
 // ──────────────────────────────────────────────
@@ -149,13 +148,23 @@ pub async fn generate_diff(
         }
     };
 
+    // AppSettings → DiffOptions 매핑 (락은 짧게 잡고 값만 복사)
+    let opts = {
+        let cfg = settings.lock().map_err(|e| e.to_string())?;
+        DiffOptions {
+            // 공백 무시 설정 → 공백 축약 정규화
+            collapse_whitespace: cfg.ignore_whitespace,
+            ..DiffOptions::default()
+        }
+    };
+
     // 파싱은 블로킹 — tokio spawn_blocking으로 분리
     let result = tokio::task::spawn_blocking(move || {
         let src_doc = parse_hwp_file(&source_path)
             .map_err(|e| e.to_string())?;
         let tgt_doc = parse_hwp_file(&target_path)
             .map_err(|e| e.to_string())?;
-        compare_documents(&src_doc, &tgt_doc)
+        compare_documents_with(&src_doc, &tgt_doc, &opts)
             .map_err(|e| e.to_string())
     })
     .await

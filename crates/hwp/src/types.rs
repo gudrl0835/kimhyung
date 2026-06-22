@@ -130,8 +130,6 @@ pub enum HwpTag {
     FootnoteShape = 0x003D,
     /// 페이지 테두리/배경
     PageBorderFill = 0x003E,
-    /// 단 정의 (기존 ColumnDef)
-    ColumnDef = 0x003A,
     /// 도형 컴포넌트 (HWPTAG_SHAPE_COMPONENT)
     ShapeComponent = 0x0045,
     /// 표 정보 (HWPTAG_TABLE)

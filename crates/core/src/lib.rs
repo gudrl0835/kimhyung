@@ -2,14 +2,8 @@
 //!
 //! 모든 크레이트가 의존하는 공통 기반 레이어입니다.
 
-pub mod error;
-pub mod types;
+pub use self::error::{AppError, Result};
 
-pub use error::{AppError, Result};
-
-// ─────────────────────────────────────────────
-// error.rs를 인라인으로 선언
-// ─────────────────────────────────────────────
 mod error {
     use thiserror::Error;
 
@@ -67,7 +61,7 @@ mod error {
     pub type Result<T, E = AppError> = std::result::Result<T, E>;
 }
 
-mod types {
+pub mod types {
     use serde::{Deserialize, Serialize};
 
     /// 문서 내 단락(paragraph) 위치 정보
@@ -113,6 +107,6 @@ mod tests {
     #[test]
     fn result_ok() {
         let r: Result<i32> = Ok(42);
-        assert_eq!(r.unwrap(), 42);
+        assert!(matches!(r, Ok(42)));
     }
 }

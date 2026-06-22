@@ -17,5 +17,10 @@
 pub mod compare;
 pub mod types;
 
-pub use compare::{compare_documents, inline_diff};
-pub use types::{ChangeKind, DiffResult, DiffSummary, InlineDiff, ParagraphDiff};
+pub use compare::{
+    compare_documents, compare_documents_with, inline_diff, inline_diff_with, DiffOptions,
+    InlineGranularity,
+};
+pub use types::{
+    ChangeKind, DiffResult, DiffSummary, InlineDiff, InlineKind, ParagraphDiff,
+};
